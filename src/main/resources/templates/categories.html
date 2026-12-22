@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categories | TaskFlow</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">✓</div>
+            TaskFlow
+        </div>
+
+        <p class="sidebar-label">Workspace</p>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/tasks}">▦ &nbsp; My Tasks</a>
+            <a th:href="@{/categories}" class="active">▤ &nbsp; Categories</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>TaskFlow v1.0</p>
+            <p>Stay organized. Get things done.</p>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <p class="page-subtitle">Workspace / Categories</p>
+            </div>
+            <div class="user-avatar">U</div>
+        </div>
+
+        <div class="page-heading">
+            <div>
+                <h1>Categories</h1>
+                <p class="page-subtitle">
+                    Organize your work and keep everything structured.
+                </p>
+            </div>
+
+            <span class="badge rounded-pill text-bg-light p-3">
+                <span th:text="${#lists.size(categories)}">0</span>
+                Categories
+            </span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger" role="alert"
+             th:text="${error}"></div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-5">
+
+                <section class="card-modern">
+
+                    <div class="card-heading">
+                        <div>
+                            <h2>Create Category</h2>
+                            <p class="page-subtitle">
+                                Add a new category to your workspace.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/categories}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label">Category Name</label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="name"
+                                   placeholder="e.g. Work, Personal, College"
+                                   maxlength="100"
+                                   required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control"
+                                      name="description"
+                                      placeholder="What is this category for?"
+                                      maxlength="500"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            + Create Category
+                        </button>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+            <div class="col-lg-7">
+
+                <section class="card-modern">
+
+                    <div class="card-heading">
+                        <div>
+                            <h2>Your Categories</h2>
+                            <p class="page-subtitle">
+                                Manage your existing categories.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(categories)}"
+                         class="empty-state">
+                        <div class="empty-icon">▤</div>
+                        <h3>No categories yet</h3>
+                        <p>Create your first category to get started.</p>
+                    </div>
+
+                    <div th:each="category : ${categories}"
+                         class="category-card">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-start mb-3">
+
+                            <div>
+                                <h3 th:text="${category.name}"></h3>
+                                <p class="task-description mb-0"
+                                   th:text="${category.description != null
+                                   ? category.description : 'No description provided'}">
+                                </p>
+                            </div>
+
+                            <span class="badge rounded-pill text-bg-light">
+                                #<span th:text="${category.id}"></span>
+                            </span>
+
+                        </div>
+
+                        <form th:action="@{/categories/{id}/update(id=${category.id})}"
+                              method="post">
+
+                            <div class="mb-2">
+                                <input class="form-control"
+                                       type="text"
+                                       name="name"
+                                       th:value="${category.name}"
+                                       maxlength="100"
+                                       required>
+                            </div>
+
+                            <div class="mb-3">
+                                <input class="form-control"
+                                       type="text"
+                                       name="description"
+                                       th:value="${category.description}"
+                                       maxlength="500">
+                            </div>
+
+                            <div class="d-flex gap-2">
+
+                                <button class="btn btn-outline-primary"
+                                        type="submit">
+                                    Save Changes
+                                </button>
+
+                                <button class="btn btn-outline-danger"
+                                        type="submit"
+                                        th:formaction="@{/categories/{id}/delete(id=${category.id})}"
+                                        formmethod="post"
+                                        onclick="return confirm('Delete this category?')">
+                                    Delete
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

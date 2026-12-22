@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Tasks | TaskFlow</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">✓</div>
+            TaskFlow
+        </div>
+
+        <p class="sidebar-label">Workspace</p>
+
+        <nav class="sidebar-nav">
+            <a th:href="@{/tasks}" class="active">▦ &nbsp; My Tasks</a>
+            <a th:href="@{/categories}">▤ &nbsp; Categories</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>TaskFlow v1.0</p>
+            <p>Stay organized. Get things done.</p>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <p class="page-subtitle">Workspace / My Tasks</p>
+            </div>
+            <div class="user-avatar">U</div>
+        </div>
+
+        <div class="page-heading">
+            <div>
+                <h1>My Tasks</h1>
+                <p class="page-subtitle">
+                    Plan your day, manage priorities and get things done.
+                </p>
+            </div>
+
+            <a th:href="@{/categories}" class="btn btn-outline-primary">
+                Manage Categories
+            </a>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger"
+             th:text="${error}"></div>
+
+        <!-- Statistics -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Total Tasks</div>
+                    <div class="stat-value"
+                         th:text="${#lists.size(tasks)}">0</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Completed Tasks</div>
+                    <div class="stat-value"
+                         th:text="${#lists.size(tasks.?[completed])}">0</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Pending Tasks</div>
+                    <div class="stat-value"
+                         th:text="${#lists.size(tasks.?[!completed])}">0</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Create Task -->
+
+            <div class="col-lg-4">
+
+                <section class="card-modern">
+
+                    <h2>Create New Task</h2>
+                    <p class="page-subtitle mb-4">
+                        Add something you want to accomplish.
+                    </p>
+
+                    <form th:action="@{/tasks}" method="post">
+
+                        <div class="mb-3">
+                            <label class="form-label">Task Title</label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="title"
+                                   placeholder="What needs to be done?"
+                                   maxlength="150"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control"
+                                      name="description"
+                                      placeholder="Add more details..."
+                                      maxlength="1000"></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Category</label>
+
+                            <select class="form-select"
+                                    name="categoryId"
+                                    required>
+
+                                <option value="">Choose a category</option>
+
+                                <option th:each="category : ${categories}"
+                                        th:value="${category.id}"
+                                        th:text="${category.name}">
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            + Add Task
+                        </button>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+            <!-- Task List -->
+
+            <div class="col-lg-8">
+
+                <section class="card-modern">
+
+                    <div class="card-heading">
+                        <div>
+                            <h2>Your Tasks</h2>
+                            <p class="page-subtitle">
+                                View and manage your activities.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+
+                    <form th:action="@{/tasks}"
+                          method="get"
+                          class="row g-2 mb-4">
+
+                        <div class="col-md-5">
+                            <select name="categoryId"
+                                    class="form-select">
+
+                                <option value="">All Categories</option>
+
+                                <option th:each="category : ${categories}"
+                                        th:value="${category.id}"
+                                        th:text="${category.name}"
+                                        th:selected="${selectedCategory != null
+                                        and selectedCategory == category.id}">
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <select name="completed" class="form-select">
+
+                                <option value="">All Statuses</option>
+
+                                <option value="false"
+                                        th:selected="${selectedStatus == 'false'}">
+                                    Pending
+                                </option>
+
+                                <option value="true"
+                                        th:selected="${selectedStatus == 'true'}">
+                                    Completed
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 d-flex gap-2">
+                            <button class="btn btn-primary flex-grow-1"
+                                    type="submit">
+                                Filter
+                            </button>
+
+                            <a th:href="@{/tasks}"
+                               class="btn btn-outline-primary">
+                                Clear
+                            </a>
+                        </div>
+
+                    </form>
+
+                    <!-- Empty State -->
+
+                    <div th:if="${#lists.isEmpty(tasks)}"
+                         class="empty-state">
+
+                        <div class="empty-icon">✓</div>
+                        <h3>All clear!</h3>
+                        <p>No tasks found. Add a task or change your filters.</p>
+
+                    </div>
+
+                    <!-- Individual Task Cards -->
+
+                    <div th:each="task : ${tasks}"
+                         class="task-card"
+                         th:classappend="${task.completed ? ' task-completed' : ''}">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-start gap-3">
+
+                            <div class="flex-grow-1">
+
+                                <div class="d-flex align-items-center
+                                            flex-wrap gap-2 mb-2">
+
+                                    <h3 class="task-title mb-0"
+                                        th:text="${task.title}">
+                                    </h3>
+
+                                    <span class="status-badge status-completed"
+                                          th:if="${task.completed}">
+                                        Completed
+                                    </span>
+
+                                    <span class="status-badge status-pending"
+                                          th:unless="${task.completed}">
+                                        Pending
+                                    </span>
+
+                                </div>
+
+                                <p class="task-description"
+                                   th:text="${task.description}">
+                                </p>
+
+                                <div class="task-meta">
+
+                                    <span th:text="${task.category.name}"></span>
+
+                                    <span class="mx-2">•</span>
+
+                                    <span th:text="${#temporals.format(task.createdAt, 'dd MMM yyyy')}"></span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="border-light">
+
+                        <!-- Update -->
+
+                        <form th:action="@{/tasks/{id}/update(id=${task.id})}"
+                              method="post"
+                              class="row g-2 mb-2">
+
+                            <div class="col-md-4">
+                                <input type="text"
+                                       class="form-control"
+                                       name="title"
+                                       th:value="${task.title}"
+                                       maxlength="150"
+                                       required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <input type="text"
+                                       class="form-control"
+                                       name="description"
+                                       th:value="${task.description}"
+                                       maxlength="1000">
+                            </div>
+
+                            <div class="col-md-4">
+                                <select name="categoryId"
+                                        class="form-select"
+                                        required>
+
+                                    <option th:each="category : ${categories}"
+                                            th:value="${category.id}"
+                                            th:text="${category.name}"
+                                            th:selected="${category.id == task.category.id}">
+                                    </option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit"
+                                        class="btn btn-outline-primary btn-sm">
+                                    Save Changes
+                                </button>
+                            </div>
+
+                        </form>
+
+                        <div class="d-flex gap-2 flex-wrap">
+
+                            <!-- Complete / Pending -->
+
+                            <form th:action="@{/tasks/{id}/status(id=${task.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="completed"
+                                       th:value="${!task.completed}">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-success"
+                                        th:text="${task.completed
+                                        ? 'Mark Pending' : 'Mark Completed'}">
+                                </button>
+
+                            </form>
+
+                            <!-- Delete -->
+
+                            <form th:action="@{/tasks/{id}/delete(id=${task.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this task?')">
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
